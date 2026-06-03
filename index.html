@@ -6,532 +6,237 @@
 <title>Panic Ibiza — Street Food & Bar</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700;900&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet"/>
 <style>
-  :root {
-    --black: #050508;
-    --deep: #080b14;
-    --cyan: #00f5ff;
-    --cyan2: #00c8d4;
-    --magenta: #ff00cc;
-    --magenta2: #cc0099;
-    --gold: #c9922a;
-    --gold2: #f0b847;
-    --purple: #6a00ff;
-    --purple2: #9b30ff;
-    --white: #f0f4ff;
-    --text: #b8c8e8;
-  }
+:root{--black:#050508;--deep:#080b14;--cyan:#00f5ff;--cyan2:#00c8d4;--magenta:#ff00cc;--magenta2:#cc0099;--gold:#c9922a;--gold2:#f0b847;--purple:#6a00ff;--purple2:#9b30ff;--white:#f0f4ff;--text:#b8c8e8;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--black);color:var(--white);font-family:'Raleway',sans-serif;overflow-x:hidden;}
+body.rtl{direction:rtl;}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--black);
-    color: var(--white);
-    font-family: 'Raleway', sans-serif;
-    overflow-x: hidden;
-    cursor: crosshair;
-  }
+/* SCANLINES */
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,245,255,0.015) 2px,rgba(0,245,255,0.015) 4px);pointer-events:none;z-index:100;}
 
-  /* RTL for Arabic */
-  body.rtl { direction: rtl; }
-  body.rtl .nav-links { flex-direction: row-reverse; }
-  body.rtl .menu-item { flex-direction: row-reverse; }
-  body.rtl .vibe-text h3, body.rtl .vibe-text p { text-align: right; }
-  body.rtl .info-block { text-align: right; }
-  body.rtl .section-header { text-align: center; }
-  body.rtl .combo-card { direction: rtl; }
-  body.rtl .lang-dropdown { left: 0; right: auto; }
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:500;padding:12px 40px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:rgba(5,5,8,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,245,255,0.08);}
+.nav-logo{font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:0.15em;background:linear-gradient(135deg,var(--gold),var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(201,146,42,0.6));flex-shrink:0;}
+.nav-center{display:flex;gap:28px;list-style:none;}
+.nav-center a{color:var(--text);text-decoration:none;font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;font-weight:600;transition:color 0.3s;position:relative;}
+.nav-center a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--cyan);transition:width 0.3s;box-shadow:0 0 6px var(--cyan);}
+.nav-center a:hover{color:var(--cyan);}
+.nav-center a:hover::after{width:100%;}
+.nav-right{display:flex;align-items:center;gap:12px;}
 
-  /* ── CURSOR ── */
-  .cursor-dot {
-    width: 8px; height: 8px;
-    background: var(--cyan); border-radius: 50%;
-    position: fixed; top: 0; left: 0;
-    pointer-events: none; z-index: 9999;
-    transform: translate(-50%, -50%);
-    box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan);
-  }
-  .cursor-ring {
-    width: 30px; height: 30px;
-    border: 1px solid var(--magenta); border-radius: 50%;
-    position: fixed; top: 0; left: 0;
-    pointer-events: none; z-index: 9998;
-    transform: translate(-50%, -50%);
-    transition: all 0.12s ease;
-    box-shadow: 0 0 8px var(--magenta);
-  }
+/* LANG SWITCHER */
+.lang-switcher{position:relative;display:flex;align-items:center;}
+.lang-btn{display:flex;align-items:center;gap:7px;background:rgba(0,245,255,0.06);border:1px solid rgba(0,245,255,0.25);color:var(--cyan);padding:7px 14px;font-family:'Raleway',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:all 0.3s;white-space:nowrap;}
+.lang-btn:hover{background:rgba(0,245,255,0.12);box-shadow:0 0 20px rgba(0,245,255,0.3);}
+.lang-flag{font-size:1.1rem;line-height:1;}
+.lang-arrow{font-size:0.55rem;transition:transform 0.3s;opacity:0.7;}
+.lang-switcher.open .lang-arrow{transform:rotate(180deg);}
+.lang-dropdown{position:absolute;top:calc(100% + 8px);right:0;background:rgba(5,5,12,0.98);border:1px solid rgba(0,245,255,0.2);backdrop-filter:blur(20px);min-width:180px;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-8px) scaleY(0.95);transform-origin:top;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);z-index:600;box-shadow:0 8px 40px rgba(0,0,0,0.8);}
+.lang-switcher.open .lang-dropdown{opacity:1;visibility:visible;transform:translateY(0) scaleY(1);}
+.lang-header{padding:8px 18px 6px;font-size:0.55rem;letter-spacing:0.3em;color:rgba(0,245,255,0.4);text-transform:uppercase;border-bottom:1px solid rgba(0,245,255,0.1);}
+.lang-option{display:flex;align-items:center;gap:12px;padding:11px 18px;cursor:pointer;font-size:0.75rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text);transition:all 0.2s;border-bottom:1px solid rgba(255,255,255,0.04);position:relative;}
+.lang-option:last-child{border-bottom:none;}
+.lang-option::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(0,245,255,0.15),transparent);transition:width 0.3s;}
+.lang-option:hover::before{width:100%;}
+.lang-option:hover{color:var(--cyan);}
+.lang-option.active{color:var(--gold2);background:rgba(201,146,42,0.06);}
+.lang-opt-flag{font-size:1.2rem;}
+.lang-opt-name{flex:1;}
+.lang-opt-native{font-size:0.65rem;color:rgba(184,200,232,0.4);letter-spacing:0.05em;text-transform:none;}
+.lang-option.active::after{content:'✓';margin-left:auto;color:var(--gold2);font-size:0.8rem;}
 
-  /* ── SCANLINES ── */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,245,255,0.015) 2px, rgba(0,245,255,0.015) 4px);
-    pointer-events: none; z-index: 100;
-  }
+/* SCROLL TO TOP */
+#scrollTop{position:fixed;bottom:100px;right:28px;z-index:200;width:48px;height:48px;background:rgba(5,5,12,0.92);border:1px solid rgba(0,245,255,0.35);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-size:1.4rem;cursor:pointer;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:all 0.3s;box-shadow:0 0 20px rgba(0,245,255,0.15);opacity:0;visibility:hidden;transform:translateY(10px);}
+#scrollTop.visible{opacity:1;visibility:visible;transform:translateY(0);}
+#scrollTop:hover{background:rgba(0,245,255,0.1);box-shadow:0 0 30px rgba(0,245,255,0.4);transform:translateY(-3px);}
 
-  /* ── LANGUAGE SWITCHER ── */
-  .lang-switcher {
-    position: relative;
-    display: flex; align-items: center;
-  }
-  .lang-btn {
-    display: flex; align-items: center; gap: 7px;
-    background: rgba(0,245,255,0.06);
-    border: 1px solid rgba(0,245,255,0.25);
-    color: var(--cyan);
-    padding: 7px 14px;
-    font-family: 'Raleway', sans-serif;
-    font-size: 0.72rem; font-weight: 700;
-    letter-spacing: 0.15em; text-transform: uppercase;
-    cursor: pointer;
-    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
-    transition: all 0.3s;
-    white-space: nowrap;
-  }
-  .lang-btn:hover {
-    background: rgba(0,245,255,0.12);
-    box-shadow: 0 0 20px rgba(0,245,255,0.3);
-  }
-  .lang-flag { font-size: 1.1rem; line-height: 1; }
-  .lang-arrow {
-    font-size: 0.55rem;
-    transition: transform 0.3s;
-    opacity: 0.7;
-  }
-  .lang-switcher.open .lang-arrow { transform: rotate(180deg); }
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--deep);padding-top:70px;}
+.hero-bg{position:absolute;inset:0;background:url("https://i.imgur.com/RyqzmFT.jpg") center center/cover no-repeat;}.hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 50%,rgba(0,245,255,0.06) 0%,transparent 60%),radial-gradient(ellipse 60% 80% at 80% 30%,rgba(255,0,204,0.06) 0%,transparent 60%),linear-gradient(180deg,rgba(5,5,8,0.55) 0%,rgba(3,4,8,0.75) 100%);}
+.hero-grid{position:absolute;bottom:0;width:100%;height:50%;background-image:linear-gradient(rgba(0,245,255,0.15) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.15) 1px,transparent 1px);background-size:60px 60px;transform:perspective(600px) rotateX(60deg);transform-origin:bottom;mask-image:linear-gradient(to top,rgba(0,0,0,0.6) 0%,transparent 100%);}
+.particles{position:absolute;inset:0;overflow:hidden;}
+.particle{position:absolute;width:2px;height:2px;border-radius:50%;animation:floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(100vh);opacity:0;}10%{opacity:1;}90%{opacity:1;}100%{transform:translateY(-100px) translateX(40px);opacity:0;}}
+.hero-content{position:relative;z-index:10;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px;}
+.hero-eyebrow{font-size:0.7rem;letter-spacing:0.5em;text-transform:uppercase;color:var(--cyan);font-weight:600;animation:fadeUp 0.8s ease both;text-shadow:0 0 20px var(--cyan);}
+.hero-title{font-family:'Bebas Neue',cursive;font-size:clamp(4rem,14vw,11rem);line-height:0.9;letter-spacing:0.05em;animation:fadeUp 0.8s ease 0.15s both;}
+.panic-text{display:block;background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 50%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 30px rgba(201,146,42,0.5));}
+.ibiza-text{display:block;font-size:0.35em;letter-spacing:0.5em;-webkit-text-stroke:1px var(--cyan);-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:0.85rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--text);animation:fadeUp 0.8s ease 0.3s both;font-weight:300;}
+.hero-cta{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeUp 0.8s ease 0.45s both;margin-top:12px;}
+.btn-primary{padding:14px 36px;background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:var(--black);font-family:'Raleway',sans-serif;font-weight:700;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;border:none;cursor:pointer;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:all 0.3s;box-shadow:0 0 30px rgba(0,245,255,0.3);}
+.btn-primary:hover{background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 0 40px rgba(201,146,42,0.5);transform:translateY(-2px);}
+.btn-ghost{padding:14px 36px;background:transparent;color:var(--magenta);font-family:'Raleway',sans-serif;font-weight:700;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;border:1px solid var(--magenta);cursor:pointer;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:all 0.3s;box-shadow:0 0 20px rgba(255,0,204,0.2);}
+.btn-ghost:hover{background:rgba(255,0,204,0.1);box-shadow:0 0 40px rgba(255,0,204,0.4);transform:translateY(-2px);}
+.scroll-hint{position:absolute;bottom:32px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:fadeUp 1s ease 1s both;}
+.scroll-hint span{font-size:0.6rem;letter-spacing:0.4em;color:var(--text);text-transform:uppercase;}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--cyan),transparent);animation:scrollPulse 2s ease infinite;}
+@keyframes scrollPulse{0%,100%{transform:scaleY(1);opacity:1;}50%{transform:scaleY(0.5);opacity:0.4;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
 
-  .lang-dropdown {
-    position: absolute; top: calc(100% + 8px); right: 0;
-    background: rgba(5,5,12,0.98);
-    border: 1px solid rgba(0,245,255,0.2);
-    backdrop-filter: blur(20px);
-    min-width: 180px;
-    overflow: hidden;
-    opacity: 0; visibility: hidden;
-    transform: translateY(-8px) scaleY(0.95);
-    transform-origin: top;
-    transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
-    z-index: 600;
-    box-shadow: 0 8px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(0,245,255,0.05);
-  }
-  .lang-switcher.open .lang-dropdown {
-    opacity: 1; visibility: visible;
-    transform: translateY(0) scaleY(1);
-  }
+/* NEON DIVIDER */
+.neon-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent 0%,var(--cyan) 30%,var(--magenta) 70%,transparent 100%);box-shadow:0 0 15px var(--cyan);}
 
-  .lang-option {
-    display: flex; align-items: center; gap: 12px;
-    padding: 11px 18px;
-    cursor: pointer;
-    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--text);
-    transition: all 0.2s;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    position: relative;
-  }
-  .lang-option:last-child { border-bottom: none; }
-  .lang-option::before {
-    content: '';
-    position: absolute; left: 0; top: 0; bottom: 0; width: 0;
-    background: linear-gradient(90deg, rgba(0,245,255,0.15), transparent);
-    transition: width 0.3s;
-  }
-  .lang-option:hover::before { width: 100%; }
-  .lang-option:hover { color: var(--cyan); }
-  .lang-option.active {
-    color: var(--gold2);
-    background: rgba(201,146,42,0.06);
-  }
-  .lang-option.active::after {
-    content: '✓';
-    margin-left: auto;
-    color: var(--gold2);
-    font-size: 0.8rem;
-  }
-  .lang-opt-flag { font-size: 1.2rem; }
-  .lang-opt-name { flex: 1; }
-  .lang-opt-native { font-size: 0.65rem; color: rgba(184,200,232,0.4); letter-spacing: 0.05em; text-transform: none; }
+/* SECTIONS */
+section{padding:100px 40px;}
+.section-header{text-align:center;margin-bottom:64px;}
+.section-eyebrow{font-size:0.65rem;letter-spacing:0.5em;text-transform:uppercase;color:var(--magenta);font-weight:600;margin-bottom:12px;text-shadow:0 0 15px var(--magenta);}
+.section-title{font-family:'Bebas Neue',cursive;font-size:clamp(2.5rem,6vw,5rem);letter-spacing:0.08em;background:linear-gradient(135deg,var(--white),var(--text));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.section-line{width:60px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--magenta));margin:20px auto 0;box-shadow:0 0 10px var(--cyan);}
 
-  /* Separator line in dropdown */
-  .lang-header {
-    padding: 8px 18px 6px;
-    font-size: 0.55rem; letter-spacing: 0.3em; color: rgba(0,245,255,0.4);
-    text-transform: uppercase; border-bottom: 1px solid rgba(0,245,255,0.1);
-  }
+/* COMBO */
+#combo{background:var(--deep);position:relative;overflow:hidden;}
+.combo-card{max-width:640px;margin:0 auto;background:rgba(0,245,255,0.03);border:1px solid rgba(0,245,255,0.15);padding:48px;position:relative;text-align:center;overflow:hidden;}
+.combo-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 20px var(--cyan);}
+.combo-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--magenta),transparent);box-shadow:0 0 20px var(--magenta);}
+.combo-title{font-family:'Cinzel',serif;font-size:2.5rem;color:var(--white);margin-bottom:8px;}
+.combo-items{font-size:0.8rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:24px;}
+.combo-plus{color:var(--magenta);margin:0 8px;}
+.combo-price{font-family:'Bebas Neue',cursive;font-size:7rem;line-height:1;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 20px rgba(201,146,42,0.6));}
+.combo-price sup{font-size:3rem;}
+.combo-tag{display:inline-block;margin-top:16px;padding:6px 20px;background:rgba(255,0,204,0.1);border:1px solid rgba(255,0,204,0.3);font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--magenta);}
 
-  /* ── NAV ── */
-  nav {
-    position: fixed; top: 0; width: 100%; z-index: 500;
-    padding: 12px 40px;
-    display: flex; align-items: center; justify-content: space-between; gap: 20px;
-    background: linear-gradient(to bottom, rgba(5,5,8,0.95), transparent);
-    backdrop-filter: blur(10px);
-  }
-  .nav-logo {
-    font-family: 'Bebas Neue', cursive;
-    font-size: 2rem; letter-spacing: 0.15em;
-    background: linear-gradient(135deg, var(--gold), var(--gold2), var(--gold));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 12px rgba(201,146,42,0.6));
-    flex-shrink: 0;
-  }
-  .nav-center {
-    display: flex; gap: 28px; list-style: none;
-  }
-  .nav-center a {
-    color: var(--text); text-decoration: none;
-    font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
-    font-weight: 600; transition: color 0.3s; position: relative;
-  }
-  .nav-center a::after {
-    content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
-    background: var(--cyan); transition: width 0.3s; box-shadow: 0 0 6px var(--cyan);
-  }
-  .nav-center a:hover { color: var(--cyan); }
-  .nav-center a:hover::after { width: 100%; }
-  .nav-right { display: flex; align-items: center; gap: 12px; }
+/* MENU */
+#menu{background:var(--black);}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px;max-width:1100px;margin:0 auto;}
+.menu-category{background:rgba(8,11,20,0.8);border:1px solid rgba(0,245,255,0.08);padding:32px;position:relative;overflow:hidden;transition:border-color 0.3s;}
+.menu-category:hover{border-color:rgba(0,245,255,0.3);}
+.menu-category::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:linear-gradient(to bottom,var(--cyan),var(--magenta));transition:height 0.4s ease;}
+.menu-category:hover::before{height:100%;}
+.cat-title{font-family:'Cinzel',serif;font-size:1.4rem;color:var(--gold2);margin-bottom:24px;letter-spacing:0.05em;}
+.menu-item{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.menu-item:last-child{border-bottom:none;}
+.item-name{font-size:0.8rem;color:var(--text);letter-spacing:0.05em;font-weight:400;text-transform:uppercase;}
+.item-dots{flex:1;margin:0 10px;border-bottom:1px dotted rgba(255,255,255,0.1);margin-bottom:4px;}
+.item-price{font-family:'Bebas Neue',cursive;font-size:1.1rem;color:var(--cyan);letter-spacing:0.05em;}
 
-  /* ── SCROLL TO TOP ── */
-  #scrollTop {
-    position: fixed; bottom: 100px; right: 28px; z-index: 200;
-    width: 48px; height: 48px;
-    background: rgba(5,5,12,0.92);
-    border: 1px solid rgba(0,245,255,0.35);
-    color: var(--cyan);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.2rem;
-    cursor: pointer;
-    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
-    transition: all 0.3s;
-    box-shadow: 0 0 20px rgba(0,245,255,0.15);
-    opacity: 0; visibility: hidden;
-    transform: translateY(10px);
-  }
-  #scrollTop.visible {
-    opacity: 1; visibility: visible; transform: translateY(0);
-  }
-  #scrollTop:hover {
-    background: rgba(0,245,255,0.1);
-    box-shadow: 0 0 30px rgba(0,245,255,0.4);
-    transform: translateY(-3px);
-  }
-  #scrollTop svg { width: 18px; height: 18px; stroke: var(--cyan); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+/* PANUOZZO */
+.panuozzo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:1100px;margin:0 auto;}
+.panuozzo-card{background:rgba(8,11,20,0.9);border:1px solid rgba(201,146,42,0.15);padding:24px 28px;position:relative;overflow:hidden;transition:all 0.3s;cursor:default;}
+.panuozzo-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 12px var(--gold);transform:scaleX(0);transition:transform 0.4s;}
+.panuozzo-card:hover::before{transform:scaleX(1);}
+.panuozzo-card:hover{border-color:rgba(201,146,42,0.4);background:rgba(201,146,42,0.04);transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,0.4);}
+.panuozzo-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.panuozzo-name{font-family:"Cinzel",serif;font-size:1.1rem;color:var(--gold2);letter-spacing:0.05em;line-height:1.2;}
+.panuozzo-price{font-family:"Bebas Neue",cursive;font-size:1.8rem;color:var(--cyan);line-height:1;text-shadow:0 0 15px rgba(0,245,255,0.4);flex-shrink:0;margin-left:12px;}
+.panuozzo-price sup{font-size:0.9rem;}
+.panuozzo-desc{font-size:0.75rem;color:var(--text);line-height:1.5;font-weight:300;margin-bottom:10px;}
+.panuozzo-tag{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--magenta);font-weight:700;text-shadow:0 0 8px rgba(255,0,204,0.4);}
 
-  /* ── HERO ── */
-  #hero {
-    min-height: 100vh;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-    background: var(--deep);
-  }
-  .hero-bg {
-    position: absolute; inset: 0;
-    background:
-      radial-gradient(ellipse 80% 60% at 20% 50%, rgba(0,245,255,0.08) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 80% at 80% 30%, rgba(255,0,204,0.08) 0%, transparent 60%),
-      radial-gradient(ellipse 40% 40% at 60% 80%, rgba(106,0,255,0.1) 0%, transparent 60%),
-      linear-gradient(180deg, #080b14 0%, #030408 100%);
-  }
-  .hero-grid {
-    position: absolute; bottom: 0; width: 100%; height: 50%;
-    background-image: linear-gradient(rgba(0,245,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.15) 1px, transparent 1px);
-    background-size: 60px 60px;
-    transform: perspective(600px) rotateX(60deg); transform-origin: bottom;
-    mask-image: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%);
-  }
-  .particles { position: absolute; inset: 0; overflow: hidden; }
-  .particle {
-    position: absolute; width: 2px; height: 2px; border-radius: 50%;
-    animation: float linear infinite;
-  }
-  @keyframes float {
-    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
-    10% { opacity: 1; } 90% { opacity: 1; }
-    100% { transform: translateY(-100px) translateX(40px); opacity: 0; }
-  }
-  .hero-content {
-    position: relative; z-index: 10; text-align: center;
-    display: flex; flex-direction: column; align-items: center; gap: 20px;
-  }
-  .hero-eyebrow {
-    font-size: 0.7rem; letter-spacing: 0.5em; text-transform: uppercase;
-    color: var(--cyan); font-weight: 600;
-    animation: fadeUp 0.8s ease both; text-shadow: 0 0 20px var(--cyan);
-  }
-  .hero-title {
-    font-family: 'Bebas Neue', cursive;
-    font-size: clamp(5rem, 15vw, 12rem); line-height: 0.9;
-    letter-spacing: 0.05em; animation: fadeUp 0.8s ease 0.15s both; position: relative;
-  }
-  .hero-title .panic {
-    display: block;
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 50%, var(--gold) 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 30px rgba(201,146,42,0.5));
-  }
-  .hero-title .ibiza-txt {
-    display: block; font-size: 0.35em; letter-spacing: 0.5em;
-    -webkit-text-stroke: 1px var(--cyan); -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 20px var(--cyan);
-  }
-  .hero-sub {
-    font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase;
-    color: var(--text); animation: fadeUp 0.8s ease 0.3s both; font-weight: 300;
-  }
-  .hero-cta {
-    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
-    animation: fadeUp 0.8s ease 0.45s both; margin-top: 12px;
-  }
-  .btn-primary {
-    padding: 14px 36px;
-    background: linear-gradient(135deg, var(--cyan), var(--cyan2));
-    color: var(--black); font-family: 'Raleway', sans-serif;
-    font-weight: 700; font-size: 0.75rem; letter-spacing: 0.2em;
-    text-transform: uppercase; text-decoration: none; border: none; cursor: pointer;
-    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
-    transition: all 0.3s; box-shadow: 0 0 30px rgba(0,245,255,0.3);
-  }
-  .btn-primary:hover {
-    background: linear-gradient(135deg, var(--gold), var(--gold2));
-    box-shadow: 0 0 40px rgba(201,146,42,0.5); transform: translateY(-2px);
-  }
-  .btn-ghost {
-    padding: 14px 36px; background: transparent; color: var(--magenta);
-    font-family: 'Raleway', sans-serif; font-weight: 700; font-size: 0.75rem;
-    letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none;
-    border: 1px solid var(--magenta); cursor: pointer;
-    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
-    transition: all 0.3s;
-    box-shadow: 0 0 20px rgba(255,0,204,0.2), inset 0 0 20px rgba(255,0,204,0.05);
-  }
-  .btn-ghost:hover {
-    background: rgba(255,0,204,0.1); box-shadow: 0 0 40px rgba(255,0,204,0.4);
-    transform: translateY(-2px);
-  }
-  .scroll-hint {
-    position: absolute; bottom: 32px;
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-    animation: fadeUp 1s ease 1s both;
-  }
-  .scroll-hint span { font-size: 0.6rem; letter-spacing: 0.4em; color: var(--text); text-transform: uppercase; }
-  .scroll-line {
-    width: 1px; height: 50px;
-    background: linear-gradient(to bottom, var(--cyan), transparent);
-    animation: scrollPulse 2s ease infinite;
-  }
-  @keyframes scrollPulse {
-    0%, 100% { transform: scaleY(1); opacity: 1; }
-    50% { transform: scaleY(0.5); opacity: 0.4; }
-  }
+/* VIBE */
+#vibe{background:var(--deep);}
+.vibe-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:1100px;margin:0 auto;align-items:center;}
+.vibe-text h3{font-family:'Cinzel',serif;font-size:2rem;color:var(--white);margin-bottom:16px;line-height:1.3;}
+.vibe-text p{color:var(--text);line-height:1.8;font-size:0.9rem;margin-bottom:16px;font-weight:300;}
+.highlight{color:var(--cyan);font-weight:600;}
+.vibe-stats{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.stat-box{background:rgba(0,245,255,0.03);border:1px solid rgba(0,245,255,0.12);padding:24px;text-align:center;transition:all 0.3s;}
+.stat-box:hover{border-color:var(--cyan);transform:translateY(-4px);}
+.stat-box:nth-child(2){border-color:rgba(255,0,204,0.12);}
+.stat-box:nth-child(2):hover{border-color:var(--magenta);}
+.stat-box:nth-child(3){border-color:rgba(201,146,42,0.12);}
+.stat-box:nth-child(3):hover{border-color:var(--gold);}
+.stat-box:nth-child(4){border-color:rgba(106,0,255,0.12);}
+.stat-box:nth-child(4):hover{border-color:var(--purple2);}
+.stat-num{font-family:'Bebas Neue',cursive;font-size:3rem;line-height:1;background:linear-gradient(135deg,var(--cyan),var(--cyan2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-box:nth-child(2) .stat-num{background:linear-gradient(135deg,var(--magenta),var(--magenta2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-box:nth-child(3) .stat-num{background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-box:nth-child(4) .stat-num{background:linear-gradient(135deg,var(--purple2),#cc88ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-label{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text);margin-top:6px;}
+.whatsapp-btn{display:inline-flex;align-items:center;gap:10px;padding:16px 32px;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;text-decoration:none;font-family:'Raleway',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:all 0.3s;box-shadow:0 0 30px rgba(37,211,102,0.3);margin-top:8px;}
+.whatsapp-btn:hover{transform:translateY(-3px);box-shadow:0 0 50px rgba(37,211,102,0.5);}
 
-  /* ── SECTIONS ── */
-  section { padding: 100px 40px; }
-  .section-header { text-align: center; margin-bottom: 64px; }
-  .section-eyebrow {
-    font-size: 0.65rem; letter-spacing: 0.5em; text-transform: uppercase;
-    color: var(--magenta); font-weight: 600; margin-bottom: 12px;
-    text-shadow: 0 0 15px var(--magenta);
-  }
-  .section-title {
-    font-family: 'Bebas Neue', cursive;
-    font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: 0.08em;
-    background: linear-gradient(135deg, var(--white), var(--text));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1;
-  }
-  .section-line {
-    width: 60px; height: 2px;
-    background: linear-gradient(90deg, var(--cyan), var(--magenta));
-    margin: 20px auto 0; box-shadow: 0 0 10px var(--cyan);
-  }
+/* LOCATION */
+#location{background:var(--black);}
+.location-inner{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;}
+.info-block{margin-bottom:32px;}
+.info-label{font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--magenta);margin-bottom:8px;font-weight:600;}
+.info-value{font-size:1rem;color:var(--white);line-height:1.6;}
+.info-value a{color:var(--cyan);text-decoration:none;}
+.info-value a:hover{text-shadow:0 0 20px var(--cyan);}
+.map-placeholder{background:rgba(0,245,255,0.03);border:1px solid rgba(0,245,255,0.15);height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;}
+.map-icon{font-size:2.5rem;filter:drop-shadow(0 0 12px var(--cyan));}
+.map-text{font-size:0.75rem;letter-spacing:0.2em;color:var(--cyan);text-transform:uppercase;text-align:center;}
 
-  /* ── COMBO ── */
-  #combo { background: var(--deep); position: relative; overflow: hidden; }
-  #combo::before {
-    content: ''; position: absolute; inset: 0;
-    background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,245,255,0.04) 0%, transparent 70%);
-  }
-  .combo-card {
-    max-width: 640px; margin: 0 auto;
-    background: rgba(0,245,255,0.03);
-    border: 1px solid rgba(0,245,255,0.15);
-    padding: 48px; position: relative; text-align: center; overflow: hidden;
-  }
-  .combo-card::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
-    box-shadow: 0 0 20px var(--cyan);
-  }
-  .combo-card::after {
-    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, transparent, var(--magenta), transparent);
-    box-shadow: 0 0 20px var(--magenta);
-  }
-  .combo-title { font-family: 'Cinzel', serif; font-size: 2.5rem; color: var(--white); margin-bottom: 8px; text-shadow: 0 0 30px rgba(0,245,255,0.3); }
-  .combo-items { font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--cyan); margin-bottom: 24px; text-shadow: 0 0 10px var(--cyan); }
-  .combo-plus { color: var(--magenta); margin: 0 8px; }
-  .combo-price { font-family: 'Bebas Neue', cursive; font-size: 7rem; line-height: 1; background: linear-gradient(135deg, var(--gold), var(--gold2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 20px rgba(201,146,42,0.6)); }
-  .combo-price sup { font-size: 3rem; }
-  .combo-tag { display: inline-block; margin-top: 16px; padding: 6px 20px; background: rgba(255,0,204,0.1); border: 1px solid rgba(255,0,204,0.3); font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--magenta); }
+/* FOOTER */
+footer{background:var(--deep);border-top:1px solid rgba(0,245,255,0.1);padding:48px 40px;text-align:center;}
+.footer-logo{font-family:'Bebas Neue',cursive;font-size:3rem;letter-spacing:0.2em;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 15px rgba(201,146,42,0.4));margin-bottom:16px;}
+.footer-sub{font-size:0.65rem;letter-spacing:0.4em;color:var(--text);text-transform:uppercase;margin-bottom:32px;}
+.footer-line{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(0,245,255,0.3),rgba(255,0,204,0.3),transparent);margin-bottom:24px;}
+.footer-copy{font-size:0.7rem;color:rgba(184,200,232,0.4);letter-spacing:0.1em;}
+.footer-copy a{color:var(--cyan);text-decoration:none;opacity:0.7;}
 
-  /* ── MENU ── */
-  #menu { background: var(--black); }
-  .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2px; max-width: 1100px; margin: 0 auto; }
-  .menu-category {
-    background: rgba(8,11,20,0.8); border: 1px solid rgba(0,245,255,0.08);
-    padding: 32px; position: relative; overflow: hidden; transition: border-color 0.3s;
-  }
-  .menu-category:hover { border-color: rgba(0,245,255,0.3); background: rgba(0,245,255,0.02); }
-  .menu-category::before {
-    content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 0;
-    background: linear-gradient(to bottom, var(--cyan), var(--magenta));
-    transition: height 0.4s ease; box-shadow: 0 0 10px var(--cyan);
-  }
-  .menu-category:hover::before { height: 100%; }
-  .cat-title { font-family: 'Cinzel', serif; font-size: 1.4rem; color: var(--gold2); margin-bottom: 24px; text-shadow: 0 0 15px rgba(240,184,71,0.4); letter-spacing: 0.05em; }
-  .menu-item { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
-  .menu-item:last-child { border-bottom: none; }
-  .item-name { font-size: 0.8rem; color: var(--text); letter-spacing: 0.05em; font-weight: 400; text-transform: uppercase; }
-  .item-dots { flex: 1; margin: 0 10px; border-bottom: 1px dotted rgba(255,255,255,0.1); margin-bottom: 4px; }
-  .item-price { font-family: 'Bebas Neue', cursive; font-size: 1.1rem; color: var(--cyan); letter-spacing: 0.05em; text-shadow: 0 0 10px rgba(0,245,255,0.5); }
+/* FLOAT WA */
+.float-wa{position:fixed;bottom:28px;right:28px;z-index:200;width:60px;height:60px;background:linear-gradient(135deg,#25D366,#128C7E);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;text-decoration:none;box-shadow:0 4px 24px rgba(37,211,102,0.4);transition:all 0.3s;animation:waPulse 3s ease infinite;}
+.float-wa:hover{transform:scale(1.1);}
+@keyframes waPulse{0%,100%{box-shadow:0 4px 24px rgba(37,211,102,0.4);}50%{box-shadow:0 4px 40px rgba(37,211,102,0.7),0 0 0 8px rgba(37,211,102,0.1);}}
 
-  /* ── VIBE ── */
-  #vibe { background: var(--deep); position: relative; overflow: hidden; }
-  .vibe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 1100px; margin: 0 auto; align-items: center; }
-  .vibe-text h3 { font-family: 'Cinzel', serif; font-size: 2rem; color: var(--white); margin-bottom: 16px; line-height: 1.3; }
-  .vibe-text p { color: var(--text); line-height: 1.8; font-size: 0.9rem; margin-bottom: 16px; font-weight: 300; }
-  .highlight { color: var(--cyan); font-weight: 600; }
-  .vibe-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .stat-box { background: rgba(0,245,255,0.03); border: 1px solid rgba(0,245,255,0.12); padding: 24px; text-align: center; transition: all 0.3s; }
-  .stat-box:hover { border-color: var(--cyan); background: rgba(0,245,255,0.06); transform: translateY(-4px); }
-  .stat-box:nth-child(2) { border-color: rgba(255,0,204,0.12); }
-  .stat-box:nth-child(2):hover { border-color: var(--magenta); }
-  .stat-box:nth-child(3) { border-color: rgba(201,146,42,0.12); }
-  .stat-box:nth-child(3):hover { border-color: var(--gold); }
-  .stat-box:nth-child(4) { border-color: rgba(106,0,255,0.12); }
-  .stat-box:nth-child(4):hover { border-color: var(--purple2); }
-  .stat-num { font-family: 'Bebas Neue', cursive; font-size: 3rem; line-height: 1; background: linear-gradient(135deg, var(--cyan), var(--cyan2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .stat-box:nth-child(2) .stat-num { background: linear-gradient(135deg, var(--magenta), var(--magenta2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .stat-box:nth-child(3) .stat-num { background: linear-gradient(135deg, var(--gold), var(--gold2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .stat-box:nth-child(4) .stat-num { background: linear-gradient(135deg, var(--purple2), #cc88ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .stat-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text); margin-top: 6px; }
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
 
-  /* ── LOCATION ── */
-  #location { background: var(--black); }
-  .location-inner { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
-  .info-block { margin-bottom: 32px; }
-  .info-label { font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--magenta); margin-bottom: 8px; font-weight: 600; text-shadow: 0 0 10px var(--magenta); }
-  .info-value { font-size: 1rem; color: var(--white); line-height: 1.6; }
-  .info-value a { color: var(--cyan); text-decoration: none; text-shadow: 0 0 10px rgba(0,245,255,0.3); }
-  .info-value a:hover { text-shadow: 0 0 20px var(--cyan); }
-  .map-placeholder { background: rgba(0,245,255,0.03); border: 1px solid rgba(0,245,255,0.15); height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; position: relative; overflow: hidden; }
-  .map-placeholder::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,245,255,0.06) 0%, transparent 70%); }
-  .map-icon { font-size: 2.5rem; filter: drop-shadow(0 0 12px var(--cyan)); }
-  .map-text { font-size: 0.75rem; letter-spacing: 0.2em; color: var(--cyan); text-transform: uppercase; text-align: center; }
-  .whatsapp-btn { display: inline-flex; align-items: center; gap: 10px; padding: 16px 32px; background: linear-gradient(135deg, #25D366, #128C7E); color: #fff; text-decoration: none; font-family: 'Raleway', sans-serif; font-weight: 700; font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%); transition: all 0.3s; box-shadow: 0 0 30px rgba(37,211,102,0.3); margin-top: 8px; }
-  .whatsapp-btn:hover { transform: translateY(-3px); box-shadow: 0 0 50px rgba(37,211,102,0.5); }
-  .whatsapp-icon { font-size: 1.2rem; }
-
-  /* ── FOOTER ── */
-  footer { background: var(--deep); border-top: 1px solid rgba(0,245,255,0.1); padding: 48px 40px; text-align: center; }
-  .footer-logo { font-family: 'Bebas Neue', cursive; font-size: 3rem; letter-spacing: 0.2em; background: linear-gradient(135deg, var(--gold), var(--gold2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 15px rgba(201,146,42,0.4)); margin-bottom: 16px; }
-  .footer-sub { font-size: 0.65rem; letter-spacing: 0.4em; color: var(--text); text-transform: uppercase; margin-bottom: 32px; }
-  .footer-line { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,245,255,0.3), rgba(255,0,204,0.3), transparent); margin-bottom: 24px; }
-  .footer-copy { font-size: 0.7rem; color: rgba(184,200,232,0.4); letter-spacing: 0.1em; }
-  .footer-copy a { color: var(--cyan); text-decoration: none; opacity: 0.7; transition: opacity 0.3s; }
-  .footer-copy a:hover { opacity: 1; }
-
-  /* ── FLOAT WA ── */
-  .float-wa { position: fixed; bottom: 28px; right: 28px; z-index: 200; width: 60px; height: 60px; background: linear-gradient(135deg, #25D366, #128C7E); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; text-decoration: none; box-shadow: 0 4px 24px rgba(37,211,102,0.4); transition: all 0.3s; animation: waPulse 3s ease infinite; }
-  .float-wa:hover { transform: scale(1.1); box-shadow: 0 4px 40px rgba(37,211,102,0.6); }
-  @keyframes waPulse {
-    0%, 100% { box-shadow: 0 4px 24px rgba(37,211,102,0.4); }
-    50% { box-shadow: 0 4px 40px rgba(37,211,102,0.7), 0 0 0 8px rgba(37,211,102,0.1); }
-  }
-
-  .neon-divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent 0%, var(--cyan) 30%, var(--magenta) 70%, transparent 100%); box-shadow: 0 0 15px var(--cyan), 0 0 30px rgba(255,0,204,0.3); }
-
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-
-  .glitch { animation: glitchAnim 8s infinite; }
-  @keyframes glitchAnim {
-    0%, 92%, 100% { text-shadow: none; }
-    93% { text-shadow: 3px 0 var(--cyan), -3px 0 var(--magenta); }
-    94% { text-shadow: -3px 0 var(--cyan), 3px 0 var(--magenta); }
-    95% { text-shadow: 3px 0 var(--magenta), -3px 0 var(--cyan); }
-    96% { text-shadow: none; }
-    97% { text-shadow: 2px 0 var(--cyan); }
-    98% { text-shadow: none; }
-  }
-
-  @media (max-width: 900px) {
-    nav { padding: 12px 16px; }
-    .nav-center { display: none; }
-    section { padding: 70px 20px; }
-    .vibe-grid, .location-inner { grid-template-columns: 1fr; }
-    .combo-card { padding: 32px 20px; }
-    .cursor-dot, .cursor-ring { display: none; }
-    body { cursor: auto; }
-    #scrollTop { right: 16px; bottom: 96px; }
-    .float-wa { right: 16px; bottom: 28px; }
-  }
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:12px 16px;}
+  .nav-center{display:none;}
+  section{padding:70px 20px;}
+  .vibe-grid,.location-inner{grid-template-columns:1fr;}
+  .combo-card{padding:32px 20px;}
+  #scrollTop{right:16px;bottom:96px;}
+  .float-wa{right:16px;bottom:28px;}
+}
 </style>
 </head>
 <body>
-
-<div class="cursor-dot" id="dot"></div>
-<div class="cursor-ring" id="ring"></div>
 
 <!-- Floating WA -->
 <a href="https://wa.me/34637269761?text=Ciao!%20Vorrei%20prenotare%20a%20Panic%20Ibiza" class="float-wa" target="_blank">💬</a>
 
 <!-- Scroll to Top -->
-<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Torna su">
-  <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
-</button>
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</button>
 
 <!-- NAV -->
 <nav>
-  <div class="nav-logo glitch">PANIC IBIZA</div>
+  <div class="nav-logo">PANIC IBIZA</div>
   <ul class="nav-center">
     <li><a href="#combo" data-i18n="nav_combo">Combo</a></li>
-    <li><a href="#menu" data-i18n="nav_menu">Menù</a></li>
+    <li><a href="#menu" data-i18n="nav_menu">Menu</a></li>
+    <li><a href="#panuozzo">Panuozzo</a></li>
     <li><a href="#vibe" data-i18n="nav_locale">Il Locale</a></li>
     <li><a href="#location" data-i18n="nav_location">Dove Siamo</a></li>
-    <li><a href="https://wa.me/34637269761" target="_blank" style="color:#25D366;text-shadow:0 0 10px rgba(37,211,102,0.5);" data-i18n="nav_book">Prenota</a></li>
+    <li><a href="https://wa.me/34637269761" target="_blank" style="color:#25D366;" data-i18n="nav_book">Prenota</a></li>
   </ul>
   <div class="nav-right">
-    <!-- LANGUAGE SWITCHER -->
     <div class="lang-switcher" id="langSwitcher">
-      <button class="lang-btn" id="langBtn" onclick="toggleLang(event)">
+      <button class="lang-btn" id="langBtn">
         <span class="lang-flag" id="currentFlag">🇮🇹</span>
         <span id="currentLangName">IT</span>
         <span class="lang-arrow">▼</span>
       </button>
       <div class="lang-dropdown" id="langDropdown">
-        <div class="lang-header">🌐 Language / Langue</div>
-        <div class="lang-option active" data-lang="it" onclick="setLang('it')">
+        <div class="lang-header">🌐 Language</div>
+        <div class="lang-option active" data-lang="it">
           <span class="lang-opt-flag">🇮🇹</span>
           <span class="lang-opt-name">Italiano</span>
           <span class="lang-opt-native">IT</span>
         </div>
-        <div class="lang-option" data-lang="fr" onclick="setLang('fr')">
+        <div class="lang-option" data-lang="fr">
           <span class="lang-opt-flag">🇫🇷</span>
           <span class="lang-opt-name">Français</span>
           <span class="lang-opt-native">FR</span>
         </div>
-        <div class="lang-option" data-lang="en" onclick="setLang('en')">
+        <div class="lang-option" data-lang="en">
           <span class="lang-opt-flag">🇬🇧</span>
           <span class="lang-opt-name">English</span>
           <span class="lang-opt-native">EN</span>
         </div>
-        <div class="lang-option" data-lang="es" onclick="setLang('es')">
+        <div class="lang-option" data-lang="es">
           <span class="lang-opt-flag">🇪🇸</span>
           <span class="lang-opt-name">Español</span>
           <span class="lang-opt-native">ES</span>
         </div>
-        <div class="lang-option" data-lang="ar" onclick="setLang('ar')">
+        <div class="lang-option" data-lang="ar">
           <span class="lang-opt-flag">🇸🇦</span>
           <span class="lang-opt-name">العربية</span>
           <span class="lang-opt-native">AR</span>
@@ -547,14 +252,14 @@
   <div class="hero-grid"></div>
   <div class="particles" id="particles"></div>
   <div class="hero-content">
-    <p class="hero-eyebrow" data-i18n="hero_location">★ Playa d'en Bossa · Ibiza ★</p>
+    <p class="hero-eyebrow" data-i18n="hero_location">★ Playa d&apos;en Bossa · Ibiza ★</p>
     <h1 class="hero-title">
-      <span class="panic glitch">Panic</span>
-      <span class="ibiza-txt">IBIZA</span>
+      <span class="panic-text">Panic</span>
+      <span class="ibiza-text">IBIZA</span>
     </h1>
-    <p class="hero-sub" data-i18n="hero_sub">Street Food & Bar — Panuozzo · Cocktails · Bibite</p>
+    <p class="hero-sub" data-i18n="hero_sub">Street Food &amp; Bar — Panuozzo · Cocktails · Bibite</p>
     <div class="hero-cta">
-      <a href="#menu" class="btn-primary" data-i18n="hero_cta1">Esplora il Menù</a>
+      <a href="#menu" class="btn-primary" data-i18n="hero_cta1">Esplora il Menu</a>
       <a href="https://wa.me/34637269761?text=Ciao!%20Vorrei%20prenotare%20a%20Panic%20Ibiza" class="btn-ghost" target="_blank" data-i18n="hero_cta2">Prenota ora</a>
     </div>
   </div>
@@ -574,13 +279,11 @@
     <div class="section-line"></div>
   </div>
   <div class="combo-card reveal">
-    <div class="combo-title" data-i18n="combo_card_title">Combo Menù</div>
+    <div class="combo-title" data-i18n="combo_card_title">Combo Menu</div>
     <div class="combo-items">
       <span data-i18n="combo_drink">Soft Drink</span>
-      <span class="combo-plus">+</span>
-      Panuozzo
-      <span class="combo-plus">+</span>
-      Potatoes Special
+      <span class="combo-plus">+</span> Panuozzo
+      <span class="combo-plus">+</span> Potatoes Special
     </div>
     <div class="combo-price"><sup>€</sup>15</div>
     <div class="combo-tag" data-i18n="combo_tag">✦ Best Value Deal ✦</div>
@@ -592,39 +295,125 @@
 <!-- MENU -->
 <section id="menu">
   <div class="section-header reveal">
-    <p class="section-eyebrow" data-i18n="menu_eyebrow">Drinks & More</p>
-    <h2 class="section-title" data-i18n="menu_title">BIBITE & CAFFÈ</h2>
+    <p class="section-eyebrow" data-i18n="menu_eyebrow">Drinks &amp; More</p>
+    <h2 class="section-title" data-i18n="menu_title">BIBITE &amp; CAFFE</h2>
     <div class="section-line"></div>
   </div>
   <div class="menu-grid">
     <div class="menu-category reveal">
-      <div class="cat-title" data-i18n="cat_drinks">🥤 Soft Drinks</div>
+      <div class="cat-title">🥤 Bibite</div>
       <div class="menu-item"><span class="item-name">Coca Cola</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
       <div class="menu-item"><span class="item-name">Cola Zero</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
       <div class="menu-item"><span class="item-name">Fanta Naranja</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
-      <div class="menu-item"><span class="item-name">Fanta Limón</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
+      <div class="menu-item"><span class="item-name">Fanta Lim&#243;n</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
       <div class="menu-item"><span class="item-name">Sprite</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
-      <div class="menu-item"><span class="item-name">Nestea Limón</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
-      <div class="menu-item"><span class="item-name">Nestea Maracuyá</span><span class="item-dots"></span><span class="item-price">3,00€</span></div>
+      <div class="menu-item"><span class="item-name">Nestea Lim&#243;n</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
+      <div class="menu-item"><span class="item-name">Nestea Maracu&#253;a</span><span class="item-dots"></span><span class="item-price">3,00€</span></div>
       <div class="menu-item"><span class="item-name">Aquarius</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
       <div class="menu-item"><span class="item-name">Aquarius Naranja</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
-      <div class="menu-item"><span class="item-name" data-i18n="item_water">Agua ½ Plástico</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
+      <div class="menu-item"><span class="item-name">Agua 1/2 Plastico</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
+      <div class="menu-item"><span class="item-name">Agua Gas 1/2 Plastico</span><span class="item-dots"></span><span class="item-price">3,00€</span></div>
+      <div class="menu-item"><span class="item-name">Cerveza Levante 33cl</span><span class="item-dots"></span><span class="item-price">3,50€</span></div>
+      <div class="menu-item"><span class="item-name">Tonica</span><span class="item-dots"></span><span class="item-price">2,80€</span></div>
+      <div class="menu-item"><span class="item-name">Zumo De Tomate</span><span class="item-dots"></span><span class="item-price">3,00€</span></div>
       <div class="menu-item"><span class="item-name">Monster</span><span class="item-dots"></span><span class="item-price">3,50€</span></div>
       <div class="menu-item"><span class="item-name">Ginger Beer</span><span class="item-dots"></span><span class="item-price">3,00€</span></div>
     </div>
     <div class="menu-category reveal">
-      <div class="cat-title" data-i18n="cat_coffee">☕ Caffè & Infusi</div>
-      <div class="menu-item"><span class="item-name" data-i18n="item_espresso">Caffè Solo</span><span class="item-dots"></span><span class="item-price">1,50€</span></div>
-      <div class="menu-item"><span class="item-name" data-i18n="item_milk_coffee">Caffè con Leche</span><span class="item-dots"></span><span class="item-price">2,00€</span></div>
+      <div class="cat-title">☕ Caff&#232; &amp; Cocktails</div>
+      <div class="menu-item"><span class="item-name">Caffe Solo</span><span class="item-dots"></span><span class="item-price">1,50€</span></div>
+      <div class="menu-item"><span class="item-name">Caffe Con Leche</span><span class="item-dots"></span><span class="item-price">2,00€</span></div>
       <div class="menu-item"><span class="item-name">Cortado</span><span class="item-dots"></span><span class="item-price">1,80€</span></div>
       <div class="menu-item"><span class="item-name">Cappuccino</span><span class="item-dots"></span><span class="item-price">2,40€</span></div>
-      <div class="menu-item"><span class="item-name" data-i18n="item_double">Caffè Doble</span><span class="item-dots"></span><span class="item-price">1,90€</span></div>
-      <div class="menu-item"><span class="item-name" data-i18n="item_infusions">Infusiones</span><span class="item-dots"></span><span class="item-price">2,20€</span></div>
-      <div class="menu-item"><span class="item-name" data-i18n="item_milkshake">Batidos</span><span class="item-dots"></span><span class="item-price">7,00€</span></div>
-      <div class="menu-item"><span class="item-name" data-i18n="item_oj">Zumos Naranja</span><span class="item-dots"></span><span class="item-price">4,50€</span></div>
-      <div class="menu-item"><span class="item-name" data-i18n="item_cocktail">Cocktail</span><span class="item-dots"></span><span class="item-price">10,00€</span></div>
-      <div class="menu-item"><span class="item-name" data-i18n="item_shots">Chupitos</span><span class="item-dots"></span><span class="item-price">4,00€</span></div>
-      <div class="menu-item"><span class="item-name" data-i18n="item_bottle">Botella Caña</span><span class="item-dots"></span><span class="item-price">25,00€</span></div>
+      <div class="menu-item"><span class="item-name">Caffe Doble</span><span class="item-dots"></span><span class="item-price">1,90€</span></div>
+      <div class="menu-item"><span class="item-name">Infusiones</span><span class="item-dots"></span><span class="item-price">2,20€</span></div>
+      <div class="menu-item"><span class="item-name">Batidos</span><span class="item-dots"></span><span class="item-price">7,00€</span></div>
+      <div class="menu-item"><span class="item-name">Zumos Naranja</span><span class="item-dots"></span><span class="item-price">4,50€</span></div>
+      <div class="menu-item"><span class="item-name">Cocktail</span><span class="item-dots"></span><span class="item-price">10,00€</span></div>
+      <div class="menu-item"><span class="item-name">Chupitos</span><span class="item-dots"></span><span class="item-price">4,00€</span></div>
+      <div class="menu-item"><span class="item-name">Chupitos Premium</span><span class="item-dots"></span><span class="item-price">5,00€</span></div>
+      <div class="menu-item"><span class="item-name">Copa Vino</span><span class="item-dots"></span><span class="item-price">7,00€</span></div>
+      <div class="menu-item"><span class="item-name">Botella Vino</span><span class="item-dots"></span><span class="item-price">26,00€</span></div>
+      <div class="menu-item"><span class="item-name">Copa Cava</span><span class="item-dots"></span><span class="item-price">7,00€</span></div>
+      <div class="menu-item"><span class="item-name">Botella Cava</span><span class="item-dots"></span><span class="item-price">29,00€</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- PANUOZZO -->
+<section id="panuozzo" style="background:var(--black);padding:100px 40px;">
+  <div class="section-header reveal">
+    <p class="section-eyebrow">Bella Mbriana</p>
+    <h2 class="section-title">PANUOZZO MENU</h2>
+    <div class="section-line"></div>
+    <p style="margin-top:16px;font-size:0.8rem;color:var(--text);letter-spacing:0.1em;font-style:italic;">Mediterranee Inside</p>
+  </div>
+  <div class="panuozzo-grid">
+    <div class="panuozzo-card reveal">
+      <div class="panuozzo-header">
+        <div class="panuozzo-name">Neverdogs</div>
+        <div class="panuozzo-price"><sup>€</sup>10</div>
+      </div>
+      <div class="panuozzo-desc">Sausage, fries and cheddar</div>
+      <div class="panuozzo-tag">Worldwide Street Hit</div>
+    </div>
+    <div class="panuozzo-card reveal">
+      <div class="panuozzo-header">
+        <div class="panuozzo-name">Napoli Vibes</div>
+        <div class="panuozzo-price"><sup>€</sup>10</div>
+      </div>
+      <div class="panuozzo-desc">Caserta black pig sausage, Lattari Mountain provola cheese, and broccoli rabe in a double consistency</div>
+      <div class="panuozzo-tag">Deep Global Vibes</div>
+    </div>
+    <div class="panuozzo-card reveal">
+      <div class="panuozzo-header">
+        <div class="panuozzo-name">Festival Bite</div>
+        <div class="panuozzo-price"><sup>€</sup>10</div>
+      </div>
+      <div class="panuozzo-desc">Chicken breast with C.B.T., iceberg lettuce, provolone from the Lattari mountains and lime mayo</div>
+      <div class="panuozzo-tag">Festival Mode On</div>
+    </div>
+    <div class="panuozzo-card reveal">
+      <div class="panuozzo-header">
+        <div class="panuozzo-name">After Party</div>
+        <div class="panuozzo-price"><sup>€</sup>10</div>
+      </div>
+      <div class="panuozzo-desc">Flor di latte, 12-month-aged prosciutto, Beefsteak tomato sauce, and Genoese pesto. Chilled fresh</div>
+      <div class="panuozzo-tag">After Hour Legend</div>
+    </div>
+    <div class="panuozzo-card reveal" style="border-color:rgba(255,0,204,0.2);">
+      <div class="panuozzo-header">
+        <div class="panuozzo-name" style="color:var(--magenta);">Sunset Smash</div>
+        <div class="panuozzo-price" style="color:var(--gold2);"><sup>€</sup>13</div>
+      </div>
+      <div class="panuozzo-desc">Hamburger, bacon, cheddar and baked potatoes</div>
+      <div class="panuozzo-tag">Bold Juicy No Rules</div>
+    </div>
+    <div class="panuozzo-card reveal">
+      <div class="panuozzo-header">
+        <div class="panuozzo-name">Island Kebab</div>
+        <div class="panuozzo-price"><sup>€</sup>10</div>
+      </div>
+      <div class="panuozzo-desc">Kebab, scamorza cheese and salad</div>
+      <div class="panuozzo-tag">Street Flavour Ibiza Style</div>
+    </div>
+    <div class="panuozzo-card reveal">
+      <div class="panuozzo-header">
+        <div class="panuozzo-name">Volcano Bite</div>
+        <div class="panuozzo-price"><sup>€</sup>10</div>
+      </div>
+      <div class="panuozzo-desc">Porchetta, provola and broccoli rabe</div>
+      <div class="panuozzo-tag">Hot Melty Explosive</div>
+    </div>
+    <div class="panuozzo-card reveal">
+      <div class="panuozzo-header">
+        <div class="panuozzo-name">Wild Roast</div>
+        <div class="panuozzo-price"><sup>€</sup>10</div>
+      </div>
+      <div class="panuozzo-desc">Porchetta, provola cheese and potatoes</div>
+      <div class="panuozzo-tag">Deep Taste No Limits</div>
     </div>
   </div>
 </section>
@@ -635,18 +424,18 @@
 <section id="vibe">
   <div class="vibe-grid">
     <div class="vibe-text reveal">
-      <h3 data-i18n="vibe_h3">Dove il gusto<br/><span style="color:var(--cyan);" data-i18n="vibe_h3_accent">incontra</span> la notte</h3>
-      <p data-i18n="vibe_p1">Panic Ibiza è il punto di riferimento per il <span class="highlight">street food autentico</span> nell'isola più vibrante del Mediterraneo. Il nostro Panuozzo — il classico panino napoletano cotto al forno a legna — incontra i sapori dell'isola in un'atmosfera dove la musica non si ferma mai.</p>
-      <p data-i18n="vibe_p2">Situati nel cuore di <span class="highlight">Playa d'en Bossa</span>, siamo la destinazione ideale prima, durante e dopo le notti più leggendarie di Ibiza.</p>
+      <h3 data-i18n="vibe_h3">Dove il gusto incontra la notte</h3>
+      <p data-i18n="vibe_p1">Panic Ibiza e il punto di riferimento per il <span class="highlight">street food autentico</span> nell isola piu vibrante del Mediterraneo. Il nostro Panuozzo, il classico panino napoletano cotto al forno a legna, incontra i sapori dell isola in un atmosfera dove la musica non si ferma mai.</p>
+      <p data-i18n="vibe_p2">Situati nel cuore di <span class="highlight">Playa d&apos;en Bossa</span>, siamo la destinazione ideale prima, durante e dopo le notti piu leggendarie di Ibiza.</p>
       <a href="https://wa.me/34637269761?text=Ciao!%20Vorrei%20prenotare%20a%20Panic%20Ibiza" class="whatsapp-btn" target="_blank">
-        <span class="whatsapp-icon">💬</span>
+        <span>💬</span>
         <span data-i18n="wa_contact">Contattaci su WhatsApp</span>
       </a>
     </div>
     <div class="vibe-stats reveal">
-      <div class="stat-box"><div class="stat-num">24/7</div><div class="stat-label" data-i18n="stat1">Open Season</div></div>
+      <div class="stat-box"><div class="stat-num">24/7</div><div class="stat-label" data-i18n="stat1">Stagione Aperta</div></div>
       <div class="stat-box"><div class="stat-num">100%</div><div class="stat-label" data-i18n="stat2">Ingredienti Freschi</div></div>
-      <div class="stat-box"><div class="stat-num">+20</div><div class="stat-label" data-i18n="stat3">Cocktail & Drinks</div></div>
+      <div class="stat-box"><div class="stat-num">+20</div><div class="stat-label" data-i18n="stat3">Cocktail &amp; Drinks</div></div>
       <div class="stat-box"><div class="stat-num">★★★</div><div class="stat-label" data-i18n="stat4">Esperienza Ibiza</div></div>
     </div>
   </div>
@@ -665,7 +454,7 @@
     <div class="reveal">
       <div class="info-block">
         <div class="info-label" data-i18n="loc_address_label">📍 Indirizzo</div>
-        <div class="info-value">Carrer de la Ruda, Playa d'en Bossa<br/>Ibiza, España</div>
+        <div class="info-value">Carrer de la Ruda<br/>Playa d&apos;en Bossa<br/>Ibiza, España</div>
       </div>
       <div class="info-block">
         <div class="info-label">💬 WhatsApp</div>
@@ -675,13 +464,13 @@
         <div class="info-label">🗺️ Google Maps</div>
         <div class="info-value"><a href="https://maps.app.goo.gl/gY3LKHbSieDwKjsJ7" target="_blank" data-i18n="loc_maps_link">Apri su Maps →</a></div>
       </div>
-      <a href="https://wa.me/34637269761?text=Ciao!%20Vorrei%20prenotare%20un%20tavolo%20a%20Panic%20Ibiza" class="btn-primary" target="_blank" style="text-decoration:none;display:inline-block;" data-i18n="loc_book_btn">Prenota Ora</a>
+      <a href="https://wa.me/34637269761?text=Ciao!%20Vorrei%20prenotare%20a%20Panic%20Ibiza" class="btn-primary" target="_blank" style="text-decoration:none;display:inline-block;" data-i18n="loc_book_btn">Prenota Ora</a>
     </div>
     <div class="reveal">
       <div class="map-placeholder">
         <div class="map-icon">📍</div>
-        <div class="map-text">Playa d'en Bossa<br/>Ibiza, España</div>
-        <a href="https://maps.app.goo.gl/gY3LKHbSieDwKjsJ7" target="_blank" class="btn-ghost" style="text-decoration:none;display:inline-block;margin-top:16px;" data-i18n="loc_maps_btn">Ver en Google Maps</a>
+        <div class="map-text">Playa d&apos;en Bossa<br/>Ibiza, España</div>
+        <a href="https://maps.app.goo.gl/gY3LKHbSieDwKjsJ7" target="_blank" class="btn-ghost" style="text-decoration:none;display:inline-block;margin-top:16px;" data-i18n="loc_maps_btn">Google Maps</a>
       </div>
     </div>
   </div>
@@ -690,220 +479,197 @@
 <!-- FOOTER -->
 <footer>
   <div class="footer-logo">PANIC IBIZA</div>
-  <div class="footer-sub" data-i18n="footer_sub">Street Food & Bar — Playa d'en Bossa</div>
+  <div class="footer-sub" data-i18n="footer_sub">Street Food &amp; Bar — Playa d&apos;en Bossa, Ibiza</div>
   <div class="footer-line"></div>
-  <div class="footer-copy">
-    © 2026 Panic Ibiza — <span data-i18n="footer_rights">Tutti i diritti riservati</span> · Powered by <a href="https://wa.me/34637269761">HERIO Digital</a>
-  </div>
+  <div class="footer-copy">© 2026 Panic Ibiza — <span data-i18n="footer_rights">Tutti i diritti riservati</span> · Powered by <a href="https://wa.me/34637269761">HERIO Digital</a></div>
 </footer>
 
 <script>
-// ── TRANSLATIONS ──
-const i18n = {
-  it: {
-    nav_combo:'Combo', nav_menu:'Menù', nav_locale:'Il Locale', nav_location:'Dove Siamo', nav_book:'Prenota',
-    hero_location:'★ Playa d\'en Bossa · Ibiza ★',
-    hero_sub:'Street Food & Bar — Panuozzo · Cocktails · Bibite',
-    hero_cta1:'Esplora il Menù', hero_cta2:'Prenota ora', scroll:'Scorri',
-    combo_eyebrow:'Offerta Speciale', combo_title:'IL NOSTRO COMBO', combo_card_title:'Combo Menù',
-    combo_drink:'Soft Drink', combo_tag:'✦ Miglior Offerta ✦',
-    menu_eyebrow:'Drinks & More', menu_title:'BIBITE & CAFFÈ',
-    cat_drinks:'🥤 Soft Drinks', cat_coffee:'☕ Caffè & Infusi',
-    item_water:'Acqua ½ Plastica', item_espresso:'Caffè Solo', item_milk_coffee:'Caffè Macchiato',
-    item_double:'Caffè Doppio', item_infusions:'Tisane', item_milkshake:'Frullati',
-    item_oj:'Succo d\'Arancia', item_cocktail:'Cocktail', item_shots:'Shots', item_bottle:'Bottiglia di Birra',
-    vibe_h3:'Dove il gusto', vibe_h3_accent:'incontra la notte',
-    vibe_p1:'Panic Ibiza è il punto di riferimento per il <span class="highlight">street food autentico</span> nell\'isola più vibrante del Mediterraneo. Il nostro Panuozzo — il classico panino napoletano cotto al forno a legna — incontra i sapori dell\'isola in un\'atmosfera dove la musica non si ferma mai.',
-    vibe_p2:'Situati nel cuore di <span class="highlight">Playa d\'en Bossa</span>, siamo la destinazione ideale prima, durante e dopo le notti più leggendarie di Ibiza.',
-    wa_contact:'Contattaci su WhatsApp',
-    stat1:'Stagione Aperta', stat2:'Ingredienti Freschi', stat3:'Cocktail & Drinks', stat4:'Esperienza Ibiza',
-    loc_eyebrow:'Vieni a Trovarci', loc_title:'DOVE SIAMO', loc_address_label:'📍 Indirizzo',
-    loc_maps_link:'Apri su Maps →', loc_book_btn:'Prenota Ora', loc_maps_btn:'Vedi su Google Maps',
-    footer_sub:'Street Food & Bar — Playa d\'en Bossa', footer_rights:'Tutti i diritti riservati',
-    flag:'🇮🇹', label:'IT'
+var T = {
+  it:{
+    nav_combo:"Combo",nav_menu:"Menu",nav_locale:"Il Locale",nav_location:"Dove Siamo",nav_book:"Prenota",
+    hero_location:"★ Playa d\u0027en Bossa \u00b7 Ibiza ★",
+    hero_sub:"Street Food & Bar \u2014 Panuozzo \u00b7 Cocktails \u00b7 Bibite",
+    hero_cta1:"Esplora il Menu",hero_cta2:"Prenota ora",scroll:"Scorri",
+    combo_eyebrow:"Offerta Speciale",combo_title:"IL NOSTRO COMBO",combo_card_title:"Combo Menu",
+    combo_drink:"Soft Drink",combo_tag:"\u2736 Miglior Offerta \u2736",
+    menu_eyebrow:"Drinks & More",menu_title:"BIBITE & CAFFE",
+    cat_drinks:"\uD83E\uDD64 Soft Drinks",cat_coffee:"\u2615 Caffe & Infusi",
+    item_water:"Acqua 1/2 Bottiglia",item_espresso:"Caffe Solo",item_milk_coffee:"Caffe Macchiato",
+    item_double:"Caffe Doppio",item_infusions:"Tisane",item_milkshake:"Frullati",
+    item_oj:"Succo Arancia",item_cocktail:"Cocktail",item_shots:"Shots",item_bottle:"Bottiglia Birra",
+    vibe_h3:"Dove il gusto incontra la notte",
+    vibe_p1:"Panic Ibiza e il punto di riferimento per il <span class=\"highlight\">street food autentico</span> nell isola piu vibrante del Mediterraneo.",
+    vibe_p2:"Situati nel cuore di <span class=\"highlight\">Playa d\u0027en Bossa</span>, siamo la destinazione ideale prima, durante e dopo le notti piu leggendarie di Ibiza.",
+    wa_contact:"Contattaci su WhatsApp",
+    stat1:"Stagione Aperta",stat2:"Ingredienti Freschi",stat3:"Cocktail & Drinks",stat4:"Esperienza Ibiza",
+    loc_eyebrow:"Vieni a Trovarci",loc_title:"DOVE SIAMO",loc_address_label:"\uD83D\uDCCD Indirizzo",
+    loc_maps_link:"Apri su Maps \u2192",loc_book_btn:"Prenota Ora",loc_maps_btn:"Google Maps",
+    footer_sub:"Street Food & Bar \u2014 Playa d\u0027en Bossa, Ibiza",footer_rights:"Tutti i diritti riservati",
+    flag:"\uD83C\uDDEE\uD83C\uDDF9",label:"IT"
   },
-  fr: {
-    nav_combo:'Combo', nav_menu:'Menu', nav_locale:'Le Lieu', nav_location:'Nous Trouver', nav_book:'Réserver',
-    hero_location:'★ Playa d\'en Bossa · Ibiza ★',
-    hero_sub:'Street Food & Bar — Panuozzo · Cocktails · Boissons',
-    hero_cta1:'Voir le Menu', hero_cta2:'Réserver maintenant', scroll:'Défiler',
-    combo_eyebrow:'Offre Spéciale', combo_title:'NOTRE COMBO', combo_card_title:'Menu Combo',
-    combo_drink:'Boisson', combo_tag:'✦ Meilleure Offre ✦',
-    menu_eyebrow:'Drinks & Plus', menu_title:'BOISSONS & CAFÉ',
-    cat_drinks:'🥤 Boissons Fraîches', cat_coffee:'☕ Café & Infusions',
-    item_water:'Eau ½ Bouteille', item_espresso:'Espresso', item_milk_coffee:'Café au Lait',
-    item_double:'Double Café', item_infusions:'Infusions', item_milkshake:'Milk-shakes',
-    item_oj:'Jus d\'Orange', item_cocktail:'Cocktail', item_shots:'Shots', item_bottle:'Bouteille de Bière',
-    vibe_h3:'Où la saveur', vibe_h3_accent:'rencontre la nuit',
-    vibe_p1:'Panic Ibiza est la référence pour le <span class="highlight">street food authentique</span> sur l\'île la plus vibrante de Méditerranée. Notre Panuozzo — le classique sandwich napolitain cuit au four à bois — rencontre les saveurs de l\'île dans une atmosphère où la musique ne s\'arrête jamais.',
-    vibe_p2:'Situés au cœur de <span class="highlight">Playa d\'en Bossa</span>, nous sommes la destination idéale avant, pendant et après les nuits les plus légendaires d\'Ibiza.',
-    wa_contact:'Contactez-nous sur WhatsApp',
-    stat1:'Saison Ouverte', stat2:'Ingrédients Frais', stat3:'Cocktails & Drinks', stat4:'Expérience Ibiza',
-    loc_eyebrow:'Venez Nous Trouver', loc_title:'OÙ NOUS SOMMES', loc_address_label:'📍 Adresse',
-    loc_maps_link:'Ouvrir dans Maps →', loc_book_btn:'Réserver Maintenant', loc_maps_btn:'Voir sur Google Maps',
-    footer_sub:'Street Food & Bar — Playa d\'en Bossa', footer_rights:'Tous droits réservés',
-    flag:'🇫🇷', label:'FR'
+  fr:{
+    nav_combo:"Combo",nav_menu:"Menu",nav_locale:"Le Lieu",nav_location:"Nous Trouver",nav_book:"R\u00e9server",
+    hero_location:"★ Playa d\u0027en Bossa \u00b7 Ibiza ★",
+    hero_sub:"Street Food & Bar \u2014 Panuozzo \u00b7 Cocktails \u00b7 Boissons",
+    hero_cta1:"Voir le Menu",hero_cta2:"R\u00e9server maintenant",scroll:"D\u00e9filer",
+    combo_eyebrow:"Offre Sp\u00e9ciale",combo_title:"NOTRE COMBO",combo_card_title:"Menu Combo",
+    combo_drink:"Boisson",combo_tag:"\u2736 Meilleure Offre \u2736",
+    menu_eyebrow:"Drinks & Plus",menu_title:"BOISSONS & CAF\u00c9",
+    cat_drinks:"\uD83E\uDD64 Boissons Fra\u00eeches",cat_coffee:"\u2615 Caf\u00e9 & Infusions",
+    item_water:"Eau 1/2 Bouteille",item_espresso:"Espresso",item_milk_coffee:"Caf\u00e9 au Lait",
+    item_double:"Double Caf\u00e9",item_infusions:"Infusions",item_milkshake:"Milk-shakes",
+    item_oj:"Jus d\u0027Orange",item_cocktail:"Cocktail",item_shots:"Shots",item_bottle:"Bouteille de Bi\u00e8re",
+    vibe_h3:"O\u00f9 la saveur rencontre la nuit",
+    vibe_p1:"Panic Ibiza est la r\u00e9f\u00e9rence pour le <span class=\"highlight\">street food authentique</span> sur l\u0027\u00eele la plus vibrante de M\u00e9diterran\u00e9e.",
+    vibe_p2:"Situ\u00e9s au c\u0153ur de <span class=\"highlight\">Playa d\u0027en Bossa</span>, nous sommes la destination id\u00e9ale avant, pendant et apr\u00e8s les nuits les plus l\u00e9gendaires d\u0027Ibiza.",
+    wa_contact:"Contactez-nous sur WhatsApp",
+    stat1:"Saison Ouverte",stat2:"Ingr\u00e9dients Frais",stat3:"Cocktails & Drinks",stat4:"Exp\u00e9rience Ibiza",
+    loc_eyebrow:"Venez Nous Trouver",loc_title:"O\u00d9 NOUS SOMMES",loc_address_label:"\uD83D\uDCCD Adresse",
+    loc_maps_link:"Ouvrir dans Maps \u2192",loc_book_btn:"R\u00e9server Maintenant",loc_maps_btn:"Google Maps",
+    footer_sub:"Street Food & Bar \u2014 Playa d\u0027en Bossa, Ibiza",footer_rights:"Tous droits r\u00e9serv\u00e9s",
+    flag:"\uD83C\uDDEB\uD83C\uDDF7",label:"FR"
   },
-  en: {
-    nav_combo:'Combo', nav_menu:'Menu', nav_locale:'The Place', nav_location:'Find Us', nav_book:'Book',
-    hero_location:'★ Playa d\'en Bossa · Ibiza ★',
-    hero_sub:'Street Food & Bar — Panuozzo · Cocktails · Drinks',
-    hero_cta1:'Explore the Menu', hero_cta2:'Book Now', scroll:'Scroll',
-    combo_eyebrow:'Special Offer', combo_title:'OUR COMBO', combo_card_title:'Combo Menu',
-    combo_drink:'Soft Drink', combo_tag:'✦ Best Value Deal ✦',
-    menu_eyebrow:'Drinks & More', menu_title:'DRINKS & COFFEE',
-    cat_drinks:'🥤 Soft Drinks', cat_coffee:'☕ Coffee & Hot Drinks',
-    item_water:'½ Bottle Water', item_espresso:'Espresso', item_milk_coffee:'Coffee with Milk',
-    item_double:'Double Espresso', item_infusions:'Herbal Teas', item_milkshake:'Milkshakes',
-    item_oj:'Orange Juice', item_cocktail:'Cocktail', item_shots:'Shots', item_bottle:'Beer Bottle',
-    vibe_h3:'Where flavour', vibe_h3_accent:'meets the night',
-    vibe_p1:'Panic Ibiza is the go-to spot for <span class="highlight">authentic street food</span> on the most vibrant island in the Mediterranean. Our Panuozzo — the classic Neapolitan wood-fired sandwich — meets the island\'s flavours in an atmosphere where the music never stops.',
-    vibe_p2:'Located in the heart of <span class="highlight">Playa d\'en Bossa</span>, we are the ideal destination before, during and after the most legendary nights in Ibiza.',
-    wa_contact:'Contact us on WhatsApp',
-    stat1:'Open Season', stat2:'Fresh Ingredients', stat3:'Cocktails & Drinks', stat4:'Ibiza Experience',
-    loc_eyebrow:'Come Find Us', loc_title:'WHERE WE ARE', loc_address_label:'📍 Address',
-    loc_maps_link:'Open in Maps →', loc_book_btn:'Book Now', loc_maps_btn:'View on Google Maps',
-    footer_sub:'Street Food & Bar — Playa d\'en Bossa', footer_rights:'All rights reserved',
-    flag:'🇬🇧', label:'EN'
+  en:{
+    nav_combo:"Combo",nav_menu:"Menu",nav_locale:"The Place",nav_location:"Find Us",nav_book:"Book",
+    hero_location:"★ Playa d\u0027en Bossa \u00b7 Ibiza ★",
+    hero_sub:"Street Food & Bar \u2014 Panuozzo \u00b7 Cocktails \u00b7 Drinks",
+    hero_cta1:"Explore the Menu",hero_cta2:"Book Now",scroll:"Scroll",
+    combo_eyebrow:"Special Offer",combo_title:"OUR COMBO",combo_card_title:"Combo Menu",
+    combo_drink:"Soft Drink",combo_tag:"\u2736 Best Value Deal \u2736",
+    menu_eyebrow:"Drinks & More",menu_title:"DRINKS & COFFEE",
+    cat_drinks:"\uD83E\uDD64 Soft Drinks",cat_coffee:"\u2615 Coffee & Hot Drinks",
+    item_water:"1/2 Bottle Water",item_espresso:"Espresso",item_milk_coffee:"Coffee with Milk",
+    item_double:"Double Espresso",item_infusions:"Herbal Teas",item_milkshake:"Milkshakes",
+    item_oj:"Orange Juice",item_cocktail:"Cocktail",item_shots:"Shots",item_bottle:"Beer Bottle",
+    vibe_h3:"Where flavour meets the night",
+    vibe_p1:"Panic Ibiza is the go-to spot for <span class=\"highlight\">authentic street food</span> on the most vibrant island in the Mediterranean.",
+    vibe_p2:"Located in the heart of <span class=\"highlight\">Playa d\u0027en Bossa</span>, we are the ideal destination before, during and after the most legendary nights in Ibiza.",
+    wa_contact:"Contact us on WhatsApp",
+    stat1:"Open Season",stat2:"Fresh Ingredients",stat3:"Cocktails & Drinks",stat4:"Ibiza Experience",
+    loc_eyebrow:"Come Find Us",loc_title:"WHERE WE ARE",loc_address_label:"\uD83D\uDCCD Address",
+    loc_maps_link:"Open in Maps \u2192",loc_book_btn:"Book Now",loc_maps_btn:"Google Maps",
+    footer_sub:"Street Food & Bar \u2014 Playa d\u0027en Bossa, Ibiza",footer_rights:"All rights reserved",
+    flag:"\uD83C\uDDEC\uD83C\uDDE7",label:"EN"
   },
-  es: {
-    nav_combo:'Combo', nav_menu:'Menú', nav_locale:'El Local', nav_location:'Dónde Estamos', nav_book:'Reservar',
-    hero_location:'★ Playa d\'en Bossa · Ibiza ★',
-    hero_sub:'Street Food & Bar — Panuozzo · Cócteles · Bebidas',
-    hero_cta1:'Ver el Menú', hero_cta2:'Reservar ahora', scroll:'Desplazar',
-    combo_eyebrow:'Oferta Especial', combo_title:'NUESTRO COMBO', combo_card_title:'Menú Combo',
-    combo_drink:'Refresco', combo_tag:'✦ Mejor Oferta ✦',
-    menu_eyebrow:'Drinks & Más', menu_title:'BEBIDAS & CAFÉ',
-    cat_drinks:'🥤 Refrescos', cat_coffee:'☕ Café & Infusiones',
-    item_water:'Agua ½ Plástico', item_espresso:'Café Solo', item_milk_coffee:'Café con Leche',
-    item_double:'Café Doble', item_infusions:'Infusiones', item_milkshake:'Batidos',
-    item_oj:'Zumo de Naranja', item_cocktail:'Cóctel', item_shots:'Chupitos', item_bottle:'Botella de Cerveza',
-    vibe_h3:'Donde el sabor', vibe_h3_accent:'se encuentra con la noche',
-    vibe_p1:'Panic Ibiza es el referente del <span class="highlight">street food auténtico</span> en la isla más vibrante del Mediterráneo. Nuestro Panuozzo — el clásico bocadillo napolitano horneado en horno de leña — se encuentra con los sabores de la isla en un ambiente donde la música nunca para.',
-    vibe_p2:'Situados en el corazón de <span class="highlight">Playa d\'en Bossa</span>, somos el destino ideal antes, durante y después de las noches más legendarias de Ibiza.',
-    wa_contact:'Contáctanos por WhatsApp',
-    stat1:'Temporada Abierta', stat2:'Ingredientes Frescos', stat3:'Cócteles & Drinks', stat4:'Experiencia Ibiza',
-    loc_eyebrow:'Ven a Visitarnos', loc_title:'DÓNDE ESTAMOS', loc_address_label:'📍 Dirección',
-    loc_maps_link:'Abrir en Maps →', loc_book_btn:'Reservar Ahora', loc_maps_btn:'Ver en Google Maps',
-    footer_sub:'Street Food & Bar — Playa d\'en Bossa', footer_rights:'Todos los derechos reservados',
-    flag:'🇪🇸', label:'ES'
+  es:{
+    nav_combo:"Combo",nav_menu:"Men\u00fa",nav_locale:"El Local",nav_location:"D\u00f3nde Estamos",nav_book:"Reservar",
+    hero_location:"★ Playa d\u0027en Bossa \u00b7 Ibiza ★",
+    hero_sub:"Street Food & Bar \u2014 Panuozzo \u00b7 C\u00f3cteles \u00b7 Bebidas",
+    hero_cta1:"Ver el Men\u00fa",hero_cta2:"Reservar ahora",scroll:"Desplazar",
+    combo_eyebrow:"Oferta Especial",combo_title:"NUESTRO COMBO",combo_card_title:"Men\u00fa Combo",
+    combo_drink:"Refresco",combo_tag:"\u2736 Mejor Oferta \u2736",
+    menu_eyebrow:"Drinks & M\u00e1s",menu_title:"BEBIDAS & CAF\u00c9",
+    cat_drinks:"\uD83E\uDD64 Refrescos",cat_coffee:"\u2615 Caf\u00e9 & Infusiones",
+    item_water:"Agua 1/2 Pl\u00e1stico",item_espresso:"Caf\u00e9 Solo",item_milk_coffee:"Caf\u00e9 con Leche",
+    item_double:"Caf\u00e9 Doble",item_infusions:"Infusiones",item_milkshake:"Batidos",
+    item_oj:"Zumo de Naranja",item_cocktail:"C\u00f3ctel",item_shots:"Chupitos",item_bottle:"Botella de Cerveza",
+    vibe_h3:"Donde el sabor se encuentra con la noche",
+    vibe_p1:"Panic Ibiza es el referente del <span class=\"highlight\">street food aut\u00e9ntico</span> en la isla m\u00e1s vibrante del Mediterr\u00e1neo.",
+    vibe_p2:"Situados en el coraz\u00f3n de <span class=\"highlight\">Playa d\u0027en Bossa</span>, somos el destino ideal antes, durante y despu\u00e9s de las noches m\u00e1s legendarias de Ibiza.",
+    wa_contact:"Cont\u00e1ctanos por WhatsApp",
+    stat1:"Temporada Abierta",stat2:"Ingredientes Frescos",stat3:"C\u00f3cteles & Drinks",stat4:"Experiencia Ibiza",
+    loc_eyebrow:"Ven a Visitarnos",loc_title:"D\u00d3NDE ESTAMOS",loc_address_label:"\uD83D\uDCCD Direcci\u00f3n",
+    loc_maps_link:"Abrir en Maps \u2192",loc_book_btn:"Reservar Ahora",loc_maps_btn:"Google Maps",
+    footer_sub:"Street Food & Bar \u2014 Playa d\u0027en Bossa, Ibiza",footer_rights:"Todos los derechos reservados",
+    flag:"\uD83C\uDDEA\uD83C\uDDF8",label:"ES"
   },
-  ar: {
-    nav_combo:'كومبو', nav_menu:'القائمة', nav_locale:'المكان', nav_location:'موقعنا', nav_book:'احجز',
-    hero_location:'★ سانت جوسيب · إيبيزا ★',
-    hero_sub:'ستريت فود وبار — بانووتزو · كوكتيل · مشروبات',
-    hero_cta1:'استكشف القائمة', hero_cta2:'احجز الآن', scroll:'اسحب',
-    combo_eyebrow:'عرض خاص', combo_title:'عرض الكومبو', combo_card_title:'قائمة الكومبو',
-    combo_drink:'مشروب غازي', combo_tag:'✦ أفضل قيمة ✦',
-    menu_eyebrow:'مشروبات وأكثر', menu_title:'المشروبات والقهوة',
-    cat_drinks:'🥤 المشروبات الباردة', cat_coffee:'☕ قهوة ومشروبات ساخنة',
-    item_water:'ماء نصف زجاجة', item_espresso:'قهوة إسبريسو', item_milk_coffee:'قهوة بالحليب',
-    item_double:'إسبريسو مزدوج', item_infusions:'أعشاب مشروبات', item_milkshake:'ميلك شيك',
-    item_oj:'عصير برتقال', item_cocktail:'كوكتيل', item_shots:'شوتس', item_bottle:'زجاجة بيرة',
-    vibe_h3:'حيث الطعم', vibe_h3_accent:'يلتقي الليل',
-    vibe_p1:'بانيك إيبيزا هو الوجهة المرجعية لـ<span class="highlight">ستريت فود الأصيل</span> في أكثر جزر البحر الأبيض المتوسط حيوية. بانووتزو الخاص بنا — الساندويش النابولي الكلاسيكي المخبوز على الحطب — يلتقي بنكهات الجزيرة في أجواء لا تتوقف فيها الموسيقى أبدًا.',
-    vibe_p2:'نحن في قلب <span class="highlight">سانت جوسيب دي سا تالايا</span>، وجهتك المثالية قبل وأثناء وبعد أكثر ليالي إيبيزا أسطورية.',
-    wa_contact:'تواصل معنا على واتساب',
-    stat1:'موسم مفتوح', stat2:'مكونات طازجة', stat3:'كوكتيل ومشروبات', stat4:'تجربة إيبيزا',
-    loc_eyebrow:'تعال لزيارتنا', loc_title:'أين نحن', loc_address_label:'📍 العنوان',
-    loc_maps_link:'افتح في الخرائط →', loc_book_btn:'احجز الآن', loc_maps_btn:'عرض على خرائط جوجل',
-    footer_sub:'ستريت فود وبار — سانت جوسيب دي سا تالايا', footer_rights:'جميع الحقوق محفوظة',
-    flag:'🇸🇦', label:'AR'
+  ar:{
+    nav_combo:"\u0643\u0648\u0645\u0628\u0648",nav_menu:"\u0627\u0644\u0642\u0627\u0626\u0645\u0629",nav_locale:"\u0627\u0644\u0645\u0643\u0627\u0646",nav_location:"\u0645\u0648\u0642\u0639\u0646\u0627",nav_book:"\u0627\u062d\u062c\u0632",
+    hero_location:"★ Playa d\u0027en Bossa \u00b7 Ibiza ★",
+    hero_sub:"\u0633\u062a\u0631\u064a\u062a \u0641\u0648\u062f \u0648\u0628\u0627\u0631",
+    hero_cta1:"\u0627\u0633\u062a\u0643\u0634\u0641 \u0627\u0644\u0642\u0627\u0626\u0645\u0629",hero_cta2:"\u0627\u062d\u062c\u0632 \u0627\u0644\u0622\u0646",scroll:"\u0627\u0633\u062d\u0628",
+    combo_eyebrow:"\u0639\u0631\u0636 \u062e\u0627\u0635",combo_title:"\u0639\u0631\u0636 \u0627\u0644\u0643\u0648\u0645\u0628\u0648",combo_card_title:"\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0643\u0648\u0645\u0628\u0648",
+    combo_drink:"\u0645\u0634\u0631\u0648\u0628 \u063a\u0627\u0632\u064a",combo_tag:"\u2736 \u0623\u0641\u0636\u0644 \u0642\u064a\u0645\u0629 \u2736",
+    menu_eyebrow:"\u0645\u0634\u0631\u0648\u0628\u0627\u062a \u0648\u0623\u0643\u062b\u0631",menu_title:"\u0627\u0644\u0645\u0634\u0631\u0648\u0628\u0627\u062a \u0648\u0627\u0644\u0642\u0647\u0648\u0629",
+    cat_drinks:"\uD83E\uDD64 \u0645\u0634\u0631\u0648\u0628\u0627\u062a \u0628\u0627\u0631\u062f\u0629",cat_coffee:"\u2615 \u0642\u0647\u0648\u0629 \u0648\u0645\u0634\u0631\u0648\u0628\u0627\u062a \u0633\u0627\u062e\u0646\u0629",
+    item_water:"\u0645\u0627\u0621 \u0646\u0635\u0641 \u0632\u062c\u0627\u062c\u0629",item_espresso:"\u0642\u0647\u0648\u0629 \u0625\u0633\u0628\u0631\u064a\u0633\u0648",item_milk_coffee:"\u0642\u0647\u0648\u0629 \u0628\u0627\u0644\u062d\u0644\u064a\u0628",
+    item_double:"\u0625\u0633\u0628\u0631\u064a\u0633\u0648 \u0645\u0632\u062f\u0648\u062c",item_infusions:"\u0623\u0639\u0634\u0627\u0628",item_milkshake:"\u0645\u064a\u0644\u0643 \u0634\u064a\u0643",
+    item_oj:"\u0639\u0635\u064a\u0631 \u0628\u0631\u062a\u0642\u0627\u0644",item_cocktail:"\u0643\u0648\u0643\u062a\u064a\u0644",item_shots:"\u0634\u0648\u062a\u0633",item_bottle:"\u0632\u062c\u0627\u062c\u0629 \u0628\u064a\u0631\u0629",
+    vibe_h3:"\u062d\u064a\u062b \u0627\u0644\u0637\u0639\u0645 \u064a\u0644\u062a\u0642\u064a \u0627\u0644\u0644\u064a\u0644",
+    vibe_p1:"Panic Ibiza \u0647\u0648 \u0627\u0644\u0648\u062c\u0647\u0629 \u0627\u0644\u0645\u0631\u062c\u0639\u064a\u0629 \u0644\u0640<span class=\"highlight\">\u0633\u062a\u0631\u064a\u062a \u0641\u0648\u062f \u0627\u0644\u0623\u0635\u064a\u0644</span> \u0641\u064a \u062c\u0632\u064a\u0631\u0629 \u0625\u064a\u0628\u064a\u0632\u0627.",
+    vibe_p2:"\u0646\u062d\u0646 \u0641\u064a \u0642\u0644\u0628 <span class=\"highlight\">Playa d\u0027en Bossa</span>\u060c \u0648\u062c\u0647\u062a\u0643 \u0627\u0644\u0645\u062b\u0627\u0644\u064a\u0629.",
+    wa_contact:"\u062a\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628",
+    stat1:"\u0645\u0648\u0633\u0645 \u0645\u0641\u062a\u0648\u062d",stat2:"\u0645\u0643\u0648\u0646\u0627\u062a \u0637\u0627\u0632\u062c\u0629",stat3:"\u0643\u0648\u0643\u062a\u064a\u0644 \u0648\u0645\u0634\u0631\u0648\u0628\u0627\u062a",stat4:"\u062a\u062c\u0631\u0628\u0629 \u0625\u064a\u0628\u064a\u0632\u0627",
+    loc_eyebrow:"\u062a\u0639\u0627\u0644 \u0644\u0632\u064a\u0627\u0631\u062a\u0646\u0627",loc_title:"\u0623\u064a\u0646 \u0646\u062d\u0646",loc_address_label:"\uD83D\uDCCD \u0627\u0644\u0639\u0646\u0648\u0627\u0646",
+    loc_maps_link:"\u0627\u0641\u062a\u062d \u0641\u064a \u0627\u0644\u062e\u0631\u0627\u0626\u0637 \u2192",loc_book_btn:"\u0627\u062d\u062c\u0632 \u0627\u0644\u0622\u0646",loc_maps_btn:"Google Maps",
+    footer_sub:"Street Food & Bar \u2014 Playa d\u0027en Bossa, Ibiza",footer_rights:"\u062c\u0645\u064a\u0639 \u0627\u0644\u062d\u0642\u0648\u0642 \u0645\u062d\u0641\u0648\u0638\u0629",
+    flag:"\uD83C\uDDF8\uD83C\uDDE6",label:"AR"
   }
 };
 
-let currentLang = 'it';
+var currentLang = "it";
 
 function toggleLang(e) {
   e.stopPropagation();
-  document.getElementById('langSwitcher').classList.toggle('open');
+  document.getElementById("langSwitcher").classList.toggle("open");
 }
 
 function setLang(lang) {
   currentLang = lang;
-  const t = i18n[lang];
-
-  // Update all i18n elements
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.dataset.i18n;
+  var t = T[lang];
+  document.querySelectorAll("[data-i18n]").forEach(function(el) {
+    var key = el.getAttribute("data-i18n");
     if (t[key] !== undefined) el.innerHTML = t[key];
   });
-
-  // Update button
-  document.getElementById('currentFlag').textContent = t.flag;
-  document.getElementById('currentLangName').textContent = t.label;
-
-  // Active state
-  document.querySelectorAll('.lang-option').forEach(o => {
-    o.classList.toggle('active', o.dataset.lang === lang);
+  document.getElementById("currentFlag").textContent = t.flag;
+  document.getElementById("currentLangName").textContent = t.label;
+  document.querySelectorAll(".lang-option").forEach(function(o) {
+    o.classList.toggle("active", o.getAttribute("data-lang") === lang);
   });
-
-  // RTL for Arabic
-  document.body.classList.toggle('rtl', lang === 'ar');
+  document.body.classList.toggle("rtl", lang === "ar");
   document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-
-  // Close dropdown
-  document.getElementById('langSwitcher').classList.remove('open');
-
-  // WA link language
-  const waMsg = {
-    it:'Ciao!%20Vorrei%20prenotare%20a%20Panic%20Ibiza',
-    fr:'Bonjour!%20Je%20voudrais%20réserver%20à%20Panic%20Ibiza',
-    en:'Hello!%20I%27d%20like%20to%20book%20at%20Panic%20Ibiza',
-    es:'Hola!%20Quiero%20reservar%20en%20Panic%20Ibiza',
-    ar:'مرحبا!%20أريد%20الحجز%20في%20Panic%20Ibiza'
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.getElementById("langSwitcher").classList.remove("open");
+  var waMsg = {
+    it:"Ciao!%20Vorrei%20prenotare%20a%20Panic%20Ibiza",
+    fr:"Bonjour!%20Je%20voudrais%20reserver",
+    en:"Hello!%20I%20would%20like%20to%20book%20at%20Panic%20Ibiza",
+    es:"Hola!%20Quiero%20reservar%20en%20Panic%20Ibiza",
+    ar:"%D9%85%D8%B1%D8%AD%D8%A8%D8%A7!%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%AD%D8%AC%D8%B2"
   };
-  document.querySelectorAll('a[href*="wa.me"]').forEach(a => {
-    a.href = `https://wa.me/34637269761?text=${waMsg[lang]}`;
+  document.querySelectorAll("a[href*=\"wa.me\"]").forEach(function(a) {
+    a.href = "https://wa.me/34637269761?text=" + waMsg[lang];
   });
 }
 
-// Close on outside click
-document.addEventListener('click', () => {
-  document.getElementById('langSwitcher').classList.remove('open');
+document.getElementById("langBtn").addEventListener("click", toggleLang);
+document.querySelectorAll(".lang-option").forEach(function(o) {
+  o.addEventListener("click", function() { setLang(o.getAttribute("data-lang")); });
 });
-
-// ── CURSOR ──
-const dot = document.getElementById('dot');
-const ring = document.getElementById('ring');
-document.addEventListener('mousemove', (e) => {
-  dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
-  ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+document.addEventListener("click", function() {
+  document.getElementById("langSwitcher").classList.remove("open");
 });
+document.getElementById("langSwitcher").addEventListener("click", function(e) { e.stopPropagation(); });
 
-// ── PARTICLES ──
-const container = document.getElementById('particles');
-const colors = ['#00f5ff','#ff00cc','#c9922a','#9b30ff'];
-for (let i = 0; i < 40; i++) {
-  const p = document.createElement('div');
-  p.className = 'particle';
-  p.style.left = Math.random() * 100 + '%';
-  p.style.animationDuration = (6 + Math.random() * 12) + 's';
-  p.style.animationDelay = (Math.random() * 10) + 's';
+// Particles
+var container = document.getElementById("particles");
+var colors = ["#00f5ff","#ff00cc","#c9922a","#9b30ff"];
+for (var i = 0; i < 35; i++) {
+  var p = document.createElement("div");
+  p.className = "particle";
+  p.style.left = Math.random() * 100 + "%";
+  p.style.animationDuration = (6 + Math.random() * 12) + "s";
+  p.style.animationDelay = (Math.random() * 10) + "s";
   p.style.background = colors[Math.floor(Math.random() * colors.length)];
-  p.style.boxShadow = `0 0 6px ${colors[Math.floor(Math.random() * colors.length)]}`;
-  p.style.width = p.style.height = (Math.random() > 0.7 ? '3px' : '2px');
+  p.style.width = p.style.height = (Math.random() > 0.7 ? "3px" : "2px");
   container.appendChild(p);
 }
 
-// ── SCROLL REVEAL ──
-const reveals = document.querySelectorAll('.reveal');
-const obs = new IntersectionObserver((entries) => {
-  entries.forEach((e, i) => {
-    if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
+// Scroll reveal
+var reveals = document.querySelectorAll(".reveal");
+var obs = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e, i) {
+    if (e.isIntersecting) setTimeout(function() { e.target.classList.add("visible"); }, i * 80);
   });
 }, { threshold: 0.12 });
-reveals.forEach(r => obs.observe(r));
+reveals.forEach(function(r) { obs.observe(r); });
 
-// ── SCROLL TO TOP VISIBILITY ──
-const scrollTopBtn = document.getElementById('scrollTop');
-window.addEventListener('scroll', () => {
-  scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
-  // Nav bg
-  document.querySelector('nav').style.background = window.scrollY > 60
-    ? 'rgba(5,5,8,0.97)'
-    : 'linear-gradient(to bottom, rgba(5,5,8,0.95), transparent)';
+// Scroll to top
+var scrollBtn = document.getElementById("scrollTop");
+window.addEventListener("scroll", function() {
+  scrollBtn.classList.toggle("visible", window.scrollY > 400);
+  document.querySelector("nav").style.background = window.scrollY > 60 ? "rgba(5,5,8,0.97)" : "rgba(5,5,8,0.95)";
 });
 </script>
 </body>
