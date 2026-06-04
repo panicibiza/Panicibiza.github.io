@@ -97,6 +97,12 @@ section{padding:100px 40px;}
 .combo-price sup{font-size:3rem;}
 .combo-tag{display:inline-block;margin-top:16px;padding:6px 20px;background:rgba(255,0,204,0.1);border:1px solid rgba(255,0,204,0.3);font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--magenta);}
 
+/* COMBO GALLERY */
+.combo-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:700px;margin:40px auto 0;}
+.combo-gallery-img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid rgba(0,245,255,0.15);transition:all 0.3s;cursor:pointer;filter:brightness(0.9);}
+.combo-gallery-img:hover{border-color:var(--cyan);filter:brightness(1.05);transform:scale(1.03);box-shadow:0 0 20px rgba(0,245,255,0.3);}
+@media(max-width:600px){.combo-gallery{gap:6px;}}
+
 /* MENU */
 #menu{background:var(--black);}
 .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px;max-width:1100px;margin:0 auto;}
@@ -287,6 +293,11 @@ footer{background:var(--deep);border-top:1px solid rgba(0,245,255,0.1);padding:4
     </div>
     <div class="combo-price"><sup>€</sup>15</div>
     <div class="combo-tag" data-i18n="combo_tag">✦ Best Value Deal ✦</div>
+  </div>
+  <div class="combo-gallery reveal">
+    <img class="combo-gallery-img" src="https://i.imgur.com/nua6N2N.png" alt="Combo Menu Panic Ibiza"/>
+    <img class="combo-gallery-img" src="https://i.imgur.com/CkOc1Xp.png" alt="Combo Menu Panic Ibiza"/>
+    <img class="combo-gallery-img" src="https://i.imgur.com/gwaQc3i.png" alt="Combo Menu Panic Ibiza"/>
   </div>
 </section>
 
